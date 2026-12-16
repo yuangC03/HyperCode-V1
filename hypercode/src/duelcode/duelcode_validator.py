@@ -130,9 +130,12 @@ class DuelCodeValidator:
         """Validate heading hierarchy and formatting."""
         headings = []
         for i, line in enumerate(self.lines):
-            if match := re.match(r"^(#{1,6})\s+(.+)$", line):
+            if match := re.match(r"^(#{1,6})\s+(.*)$", line):
                 level = len(match.group(1))
                 text = match.group(2).strip()
+                if not text:
+                    self._add_result("Heading cannot be empty", Severity.ERROR, i)
+                    continue
                 headings.append((i, level, text))
 
                 # Check for proper heading capitalization (first word and proper nouns)
@@ -223,6 +226,9 @@ class DuelCodeValidator:
 
             if in_checklist and line.strip().startswith("- [ ]"):
                 item = line.strip()[5:].strip()
+                if not item:
+                    self._add_result("Checklist item cannot be empty", Severity.ERROR, i)
+                    continue
                 if not item.endswith("."):
                     self._add_result(
                         "Checklist items should end with a period", Severity.WARNING, i
