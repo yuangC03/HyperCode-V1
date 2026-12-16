@@ -168,53 +168,40 @@ class HyperCodeKnowledgeBase:
         if not query_lower:
             return []
 
+        # Search uses substring counts. Splitting the document into individual
+        # words allocates a potentially large list that scoring never needs.
+        query_words = query_lower.split()
+        related_terms = RELATED_TERMS.get(query_lower, ())
+        boost_space = len(query_words) == 1 and query_words[0] in (
+            "hypercode", "what", "tell", "explain", "about"
+        )
         results = []
 
         for doc in self.documents.values():
-            score = 0
-
-            # Title matches (highest weight)
-            if query_lower in doc.title.lower():
-                score += 10
-
-            # Content matches (count occurrences)
+            title_lower = doc.title.lower()
             content_lower = doc.content.lower()
-            content_words = content_lower.split()
-            query_words = query_lower.split()
+            score = 10 if query_lower in title_lower else 0
+
+            # Keep repeated query terms and the extra weight for long matches.
             for word in query_words:
                 count = content_lower.count(word)
-                if count > 0:
-                    score += count
-
-            # Tag matches
-            if doc.tags:
-                tags_lower = " ".join(doc.tags).lower()
-                if query_lower in tags_lower:
-                    score += 5
-
-            # Partial word matching for better coverage
-            query_words = query_lower.split()
-            for word in query_words:
-                if len(word) > 3:  # Only match longer words
-                    if word in content_lower:
+                score += count
+                if len(word) > 3:
+                    if count:
                         score += 1
-                    if word in doc.title.lower():
+                    if word in title_lower:
                         score += 3
 
-            # Related term matching (only if query is exact match to a key)
-            if query_lower in RELATED_TERMS:
-                for related in RELATED_TERMS[query_lower]:
-                    if related in content_lower:
-                        score += 2
-                    if related in doc.title.lower():
-                        score += 4
+            if doc.tags and query_lower in " ".join(doc.tags).lower():
+                score += 5
 
-            # Boost space data for general queries (but not for specific terms)
-            if (
-                "space-data" in doc.tags
-                and len(query_words) == 1
-                and query_words[0] in ["hypercode", "what", "tell", "explain", "about"]
-            ):
+            for related in related_terms:
+                if related in content_lower:
+                    score += 2
+                if related in title_lower:
+                    score += 4
+
+            if boost_space and "space-data" in doc.tags:
                 score += 3
 
             if score > 0:
