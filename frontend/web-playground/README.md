@@ -1,80 +1,56 @@
-# HyperCode Web Playground 🚀
+# HyperCode Web Playground
 
-A browser-based playground for trying HyperCode without any installation!
+Open `index.html` in a modern browser. The editor and interpreter work offline
+in one file. No API keys, build step or package install are needed to play.
 
-## Features
+1. Select **Circle area** and press **Run** or Ctrl/⌘ + Enter in the editor.
+2. Check the output for `Area: 78.53975`.
+3. Change `circle_area(5)` to `circle_area(10)` and run again.
+   The area should be four times larger.
+4. Try **Loops & arrays** to build a list or **Recursive factorial** for
+   a function that calls itself. Selecting an example replaces the editor text.
 
-- **✨ Try HyperCode instantly** - No setup required
-- **🎨 Beautiful interface** - Designed for neurodivergent developers
-- **📝 Live code editor** - Write HyperCode with syntax highlighting
-- **🔄 Real-time execution** - See your code run immediately
-- **📚 Built-in examples** - Learn by exploring
-- **🔗 Shareable links** - Share your code with others
-- **⌨️ Keyboard shortcuts** - Ctrl+Enter to run code
+Use Tab to move out of the editor. Light and dark themes follow your initial
+system preference and can be switched in the header. In forced colors the
+native textarea takes over from the syntax overlay.
 
-## Quick Start
+## Language scope
 
-1. Open `index.html` in your browser
-2. Write or edit HyperCode
-3. Click "Run Code" or press Ctrl+Enter
-4. See the output instantly!
+The page interprets the subset used by the five bundled snippets. Each
+run starts with fresh variables. The interpreter reads numbers, quoted
+strings, Unicode names, assignments, arithmetic (including ×, ÷ and ²),
+comparisons, flat lists, `append`, `for … in`, functions, `return`,
+`if … else` and `print`. Use a newline or semicolon between statements.
+Annotations are metadata. Numbers use browser floating-point arithmetic.
 
-## Deployment
+This playground does not implement the full Python toolchain. There is no
+host JavaScript execution, package loading or file access from snippets.
+The limits are 20,000 UTF-16 code units of source, 25,000 interpreter steps,
+64 nested function calls and 32,000 UTF-16 code units of output.
 
-### GitHub Pages (Recommended)
+## Sharing
 
-1. Push this directory to your repository
-2. Go to repository Settings → Pages
-3. Select "Deploy from a branch"
-4. Choose `main` branch and `/web-playground` folder
-5. Your playground will be live at
-   `https://username.github.io/repository/web-playground/`
+On a static site choose **Share**. The code is encoded in the URL fragment.
+Copy the displayed URL manually if clipboard access is unavailable. When
+opening a local file, Share gives just the fragment to append to another
+copy of the page, keeping the local file path private. Old Base64 links
+still load. Shared code only runs after an explicit action.
 
-### Other Options
+Anyone with a link can read the source. Leave private data out of examples.
+Very long URLs may be truncated by messaging apps.
 
-- **Vercel**: Connect your GitHub repo for automatic deployment
-- **Netlify**: Drag and drop the folder
-- **GitHub Codespaces**: Pre-configured for development
+## Browser checks
 
-## Examples
+To test in a development environment with Python and Playwright, run these
+commands from `frontend/web-playground`.
 
-The playground includes several built-in examples:
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python check_playground.py
+```
 
-- **Hello World**: Basic greeting
-- **Math Operations**: Using visual symbols (×, ÷, ²)
-- **Loops & Arrays**: Iteration and collections
-- **Functions & Annotations**: Advanced features
-
-## Sharing Code
-
-Click the "Share" button to generate a unique URL for your code. Anyone with the link
-can see and run your HyperCode!
-
-## Development
-
-To extend the playground:
-
-1. Edit `index.html` for UI changes
-2. Modify the JavaScript interpreter in the `<script>` section
-3. Add new examples to the `examples` object
-4. Customize the theme and styling
-
-## Accessibility
-
-- High contrast mode support
-- Screen reader friendly
-- Clear visual hierarchy
-- Keyboard navigation
-- No flashing animations
-
-## Contributing
-
-Found a bug or want to add features?
-
-1. Open an issue on GitHub
-2. Submit a pull request
-3. Join our discussions
-
----
-
-**Built with ❤️ for the neurodivergent community**
+Optionally set `CHROMIUM` to an existing Chromium executable. The checks open
+the local file at 1280 and 375 CSS pixels, run all five examples, exercise
+keyboard controls, themes, Unicode sharing, legacy links and invalid input,
+and check the limits on work, recursion and output.
